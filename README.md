@@ -1,4 +1,4 @@
-# AI Quant Platform V2
+# AI Quant Platform V3
 
 국내·미국 주식과 가상자산의 캔들 차트에 근거 기반 한국어 금융 질의응답을 연결한 포트폴리오 프로젝트입니다.
 
@@ -55,3 +55,5 @@ python training/train.py --train train.jsonl --validation validation.jsonl --out
 기본 모델은 Qwen2.5-1.5B-Instruct이며 스크립트는 LoRA 어댑터와 검증 손실을 저장합니다. 서비스의 7B 모델과 동일 조건으로 비교하려면 `--model`에 동일한 베이스 모델을 지정하고 적재 가능한 GPU를 사용합니다. GPU 학습 데이터와 실측 성능은 별도로 확보해야 합니다.
 
 `training/examples/`의 합성 레코드는 학습 입력 형식 확인용입니다. 학습 명령의 두 경로를 해당 파일로 지정해 파이프라인을 점검할 수 있습니다. 평가 질문과 분리한 실제 학습·검증 데이터가 있어야 개선 효과를 비교할 수 있습니다.
+
+Cloud CPU에서 Ollama Qwen2.5 3B, BGE-M3, Qdrant 1.14.1을 연결해 평가 사례 5개를 모두 통과했습니다. 모델이 답변한 시세·문서 질의는 각각 약 50초와 59초가 걸렸습니다. 이 수치는 소규모 기능 점검 결과입니다.

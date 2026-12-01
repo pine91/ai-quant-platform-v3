@@ -5,7 +5,7 @@ from pydantic import BaseModel
 
 from .research.service import router as research_router
 
-app = FastAPI(title="AI Quant Platform V2", version="0.1.0")
+app = FastAPI(title="AI Quant Platform V3", version="0.1.0")
 app.include_router(research_router)
 
 class HealthResponse(BaseModel):

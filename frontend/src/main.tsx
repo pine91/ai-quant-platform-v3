@@ -42,7 +42,7 @@ function App() {
     return () => { controller.abort(); chart.remove(); };
   }, [market,symbol,timeframe,session]);
   return <main style={{maxWidth:1200,margin:"auto",padding:24,fontFamily:"system-ui,sans-serif"}}>
-    <h1>AI Quant Platform V2</h1>
+    <h1>AI Quant Platform V3</h1>
     <div style={{display:"flex",gap:12,flexWrap:"wrap"}}>
       <label>시장 <select value={market} onChange={e=>{const m=e.target.value as Market;setMarket(m);setSymbol(markets[m][0]);setSession("regular");}}>
         {Object.entries(labels).map(([key,label])=><option key={key} value={key}>{label}</option>)}
