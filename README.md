@@ -31,7 +31,7 @@ Vite가 출력하는 주소를 열고 **AI 분석**에서 질문을 입력합니
 
 ## vLLM과 Kubernetes
 
-- **Docker GPU 실행**은 NVIDIA Container Toolkit이 설치된 호스트에서 `docker compose --profile gpu up -d vllm`으로 시작합니다. `.env`에 `RESEARCH_MODEL=quant-chat`과 `RESEARCH_MODEL_URL=http://vllm:8000/v1`을 설정한 후 `docker compose up -d api`로 반영합니다. Qdrant와 Ollama 임베딩 설정은 그대로 사용합니다.
+- **Docker GPU 실행**은 NVIDIA Container Toolkit이 설치된 호스트에서 `docker compose --profile gpu up -d vllm`으로 시작합니다. `.env`에 `RESEARCH_MODEL_PROVIDER=openai`, `RESEARCH_MODEL=quant-chat`, `RESEARCH_MODEL_URL=http://vllm:8000/v1`을 설정한 후 `docker compose up -d api`로 반영합니다. Qdrant와 Ollama 임베딩 설정은 그대로 사용합니다.
 - **Kubernetes**에서는 NVIDIA Device Plugin으로 GPU 리소스가 등록된 노드가 필요합니다. [kubernetes.yaml](deploy/kubernetes.yaml)의 `quant-api:dev`를 클러스터가 가져올 수 있는 API 이미지로 변경합니다. 같은 네임스페이스의 `quant-research-services` Secret으로 `RESEARCH_EMBED_MODEL`, `RESEARCH_EMBED_URL`, `RESEARCH_QDRANT_URL`과 필요한 공급자 키를 전달합니다. 적용 후 `kubectl rollout status deployment/quant-vllm --timeout=15m`, `kubectl rollout status deployment/quant-api`, `kubectl exec deploy/quant-api -- python -m backend.research.service index` 순서로 확인합니다. 포트 포워딩한 API에서 평가를 실행합니다. 서비스는 클러스터 내부 주소로 구성되어 있습니다.
 
 ## 평가와 프롬프트 개선

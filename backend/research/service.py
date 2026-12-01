@@ -14,15 +14,31 @@ def settings():
     from langchain_openai import ChatOpenAI, OpenAIEmbeddings
     from qdrant_client import AsyncQdrantClient
 
-    model = ChatOpenAI(
-        model=os.environ["RESEARCH_MODEL"],
-        base_url=os.environ["RESEARCH_MODEL_URL"],
-        api_key=os.getenv("RESEARCH_MODEL_KEY", "local"),
-        temperature=0,
-        timeout=45,
-        max_tokens=350,
-        max_retries=0,
-    )
+    model_name = os.environ["RESEARCH_MODEL"]
+    model_url = os.environ["RESEARCH_MODEL_URL"]
+    provider = os.getenv("RESEARCH_MODEL_PROVIDER", "openai")
+    if provider == "ollama":
+        from langchain_ollama import ChatOllama
+
+        model = ChatOllama(
+            model=model_name,
+            base_url=model_url.removesuffix("/v1"),
+            temperature=0,
+            num_predict=180,
+            client_kwargs={"timeout": 50},
+        )
+    elif provider == "openai":
+        model = ChatOpenAI(
+            model=model_name,
+            base_url=model_url,
+            api_key=os.getenv("RESEARCH_MODEL_KEY", "local"),
+            temperature=0,
+            timeout=50,
+            max_tokens=180,
+            max_retries=0,
+        )
+    else:
+        raise KeyError("RESEARCH_MODEL_PROVIDER")
     embeddings = OpenAIEmbeddings(
         model=os.environ["RESEARCH_EMBED_MODEL"],
         base_url=os.environ["RESEARCH_EMBED_URL"],
@@ -43,6 +59,7 @@ def settings():
 async def research_market(request: ResearchRequest) -> ResearchResponse:
     if os.getenv("RESEARCH_ENABLED") != "true":
         raise HTTPException(503, "Research is disabled")
+    from ollama import ResponseError
     from openai import OpenAIError
     from qdrant_client.http.exceptions import ApiException
 
@@ -67,7 +84,7 @@ async def research_market(request: ResearchRequest) -> ResearchResponse:
             await client.close()
     except KeyError as exc:
         raise HTTPException(503, "Research configuration is incomplete") from exc
-    except (TimeoutError, OpenAIError, ApiException, httpx.HTTPError, ValueError) as exc:
+    except (TimeoutError, ConnectionError, OpenAIError, ResponseError, ApiException, httpx.HTTPError, ValueError) as exc:
         raise HTTPException(502, "Research provider could not complete the request") from exc
 
 
