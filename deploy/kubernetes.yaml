@@ -1,0 +1,78 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: quant-vllm
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels: {app: quant-vllm}
+  template:
+    metadata:
+      labels: {app: quant-vllm}
+    spec:
+      containers:
+        - name: vllm
+          image: vllm/vllm-openai:v0.10.1.1
+          args: ["--model", "Qwen/Qwen2.5-7B-Instruct", "--served-model-name", "quant-chat", "--max-model-len", "4096"]
+          ports:
+            - containerPort: 8000
+          resources:
+            limits:
+              nvidia.com/gpu: 1
+          startupProbe:
+            httpGet: {path: /health, port: 8000}
+            periodSeconds: 10
+            failureThreshold: 90
+          readinessProbe:
+            httpGet: {path: /health, port: 8000}
+          volumeMounts:
+            - {name: shm, mountPath: /dev/shm}
+      volumes:
+        - name: shm
+          emptyDir: {medium: Memory, sizeLimit: 2Gi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: quant-vllm
+spec:
+  selector: {app: quant-vllm}
+  ports:
+    - {port: 8000, targetPort: 8000}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: quant-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: quant-api}
+  template:
+    metadata:
+      labels: {app: quant-api}
+    spec:
+      containers:
+        - name: api
+          image: quant-api:dev
+          env:
+            - {name: RESEARCH_ENABLED, value: "true"}
+            - {name: RESEARCH_MODEL, value: quant-chat}
+            - {name: RESEARCH_MODEL_URL, value: "http://quant-vllm:8000/v1"}
+          envFrom:
+            - secretRef: {name: quant-research-services}
+          ports:
+            - containerPort: 8000
+          readinessProbe:
+            httpGet: {path: /health, port: 8000}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: quant-api
+spec:
+  selector: {app: quant-api}
+  ports:
+    - {port: 8000, targetPort: 8000}

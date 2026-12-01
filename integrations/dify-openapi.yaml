@@ -1,0 +1,53 @@
+openapi: 3.0.3
+info:
+  title: Quant Market Research
+  version: 1.0.0
+servers:
+  - url: http://quant-api:8000
+paths:
+  /api/research:
+    post:
+      operationId: researchMarket
+      summary: Answer a financial research question with cited evidence.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [question, market, symbol]
+              properties:
+                question: {type: string, minLength: 1, maxLength: 1000}
+                market: {type: string, enum: [crypto, kr_stock, us_stock]}
+                symbol: {type: string, maxLength: 32}
+                timeframe: {type: string, enum: [1m, 5m, 15m, 30m, 1h, 4h, 1d, 1w], default: 1d}
+                session: {type: string, enum: [regular, pre, post], default: regular}
+      responses:
+        "200":
+          description: Research claims and evidence
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: {type: string, enum: [answered, insufficient_evidence]}
+                  claims:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        text: {type: string}
+                        source_ids:
+                          type: array
+                          items: {type: string}
+                  evidence:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: {type: string}
+                        text: {type: string}
+        "503":
+          description: Research disabled or missing configuration
+        "502":
+          description: Provider failure

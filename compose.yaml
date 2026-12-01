@@ -1,0 +1,27 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile
+    env_file:
+      - .env
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on: [qdrant, ollama]
+  qdrant:
+    image: qdrant/qdrant:v1.14.1
+    volumes:
+      - qdrant:/qdrant/storage
+  ollama:
+    image: ollama/ollama:0.11.10
+    volumes:
+      - ollama:/root/.ollama
+  vllm:
+    image: vllm/vllm-openai:v0.10.1.1
+    profiles: [gpu]
+    ipc: host
+    gpus: all
+    command: ["--model", "Qwen/Qwen2.5-7B-Instruct", "--served-model-name", "quant-chat", "--max-model-len", "4096"]
+volumes:
+  qdrant:
+  ollama:

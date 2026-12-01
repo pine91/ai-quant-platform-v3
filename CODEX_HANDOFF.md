@@ -16,3 +16,7 @@ FastAPI, React/TypeScript/Vite, Lightweight Charts. 검은 차트, 상승 빨강
 7. Docker Compose, GitHub Actions CI, Windows 설치 README, .env.example (실제 키 금지).
 
 기능별 작은 커밋과 테스트. 가능한 작업은 계속 진행하되 외부 자격증명/권한이 필요한 부분은 차단 상태로 기록하고 다른 작업을 진행. 실행하지 않은 테스트를 성공으로 보고하지 말 것. 공개 저장소에 비밀정보 금지. 완료 시 변경사항, 테스트 결과, 남은 제약 보고.
+
+## 금융 분석 에이전트 작업 브랜치
+
+`feat/financial-research-agent`에는 FastAPI·React 분석 경로, LangGraph 분석·검토, Qdrant 문서 검색, MCP 도구, Dify OpenAPI 정의, 평가 실행기, Ollama·vLLM 배포 구성, LoRA 학습 스크립트가 추가되었습니다. 실행 절차와 외부 환경 요구사항은 README를 참고합니다.

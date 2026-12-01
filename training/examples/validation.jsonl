@@ -1,0 +1,2 @@
+{"prompt":[{"role":"system","content":"제공된 근거만 사용해 한국어 JSON 답변을 작성하세요. claims 배열의 각 문장에 source_ids를 포함하세요."},{"role":"user","content":"근거 market: 005930 종가 74000 KRW. 질문: 종가와 통화를 알려주세요."}],"completion":[{"role":"assistant","content":"{\"claims\":[{\"text\":\"005930 종가는 74000 KRW입니다.\",\"source_ids\":[\"market\"]}]}"}]}
+{"prompt":[{"role":"system","content":"제공된 근거만 사용해 한국어 JSON 답변을 작성하세요. claims 배열의 각 문장에 source_ids를 포함하세요."},{"role":"user","content":"근거 currency: 국내 주식 시세는 KRW로 표시한다. 질문: 이 종목의 시가총액은 얼마인가요?"}],"completion":[{"role":"assistant","content":"{\"claims\":[]}"}]}

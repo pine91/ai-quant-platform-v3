@@ -55,7 +55,71 @@ function App() {
     </div>
     <p>{symbol} · {market==="us_stock"?"USD":"KRW"} · {timeframe} · {status}</p>
     <div ref={host} style={{height:460,width:"100%"}} />
-    <section><h2>AI 분석</h2><p>AI 분석 연동 예정</p></section>
+    {session !== "overnight" && <ResearchPanel
+      key={[market, symbol, timeframe, session].join(":")}
+      selection={{market, symbol, timeframe, session}}
+    />}
   </main>;
 }
+type ResearchResult = {
+  status: "answered" | "insufficient_evidence";
+  claims: {text: string; source_ids: string[]}[];
+  evidence: {id: string; text: string}[];
+};
+
+function ResearchPanel({selection}: {selection: {market: Market; symbol: string; timeframe: string; session: string}}) {
+  const [question, setQuestion] = useState("");
+  const [result, setResult] = useState<ResearchResult>();
+  const [message, setMessage] = useState("");
+  const [pending, setPending] = useState(false);
+  const active = useRef<AbortController | undefined>(undefined);
+  useEffect(() => () => active.current?.abort(), []);
+
+  async function analyze() {
+    const controller = new AbortController();
+    active.current = controller;
+    setPending(true);
+    setResult(undefined);
+    setMessage("분석 중");
+    try {
+      const response = await fetch("/api/research", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({...selection, question: question.trim()}),
+        signal: controller.signal,
+      });
+      if (!response.ok) throw new Error(response.status === 503
+        ? "AI 분석 서비스를 사용할 수 없습니다."
+        : "AI 분석 요청에 실패했습니다.");
+      const answer: ResearchResult = await response.json();
+      setResult(answer);
+      setMessage(answer.status === "insufficient_evidence" ? "답변에 필요한 근거가 부족합니다." : "");
+    } catch (error) {
+      if (!controller.signal.aborted) setMessage(error instanceof Error ? error.message : "분석 요청에 실패했습니다.");
+    } finally {
+      if (!controller.signal.aborted) setPending(false);
+    }
+  }
+
+  return <section aria-labelledby="research-heading">
+    <h2 id="research-heading">AI 분석</h2>
+    <form onSubmit={event => {event.preventDefault(); void analyze();}}>
+      <label htmlFor="research-question">{selection.symbol} 분석 질문</label>
+      <textarea id="research-question" required maxLength={1000} value={question}
+        onChange={event => setQuestion(event.target.value)}
+        placeholder="최근 캔들의 종가와 직전 캔들 대비 변화율은?"
+        style={{display:"block",width:"100%",boxSizing:"border-box",marginBlock:8,padding:8}} />
+      <button type="submit" disabled={pending || !question.trim()}>분석 요청</button>
+    </form>
+    <p role="status">{message}</p>
+    {result?.claims.length ? <ul>{result.claims.map((claim, index) =>
+      <li key={index}>{claim.text} [{claim.source_ids.join(", ")}]</li>
+    )}</ul> : null}
+    {result?.evidence.length ? <details>
+      <summary>분석 근거</summary>
+      <dl>{result.evidence.map(item => <div key={item.id}><dt>{item.id}</dt><dd style={{overflowWrap:"anywhere"}}>{item.text}</dd></div>)}</dl>
+    </details> : null}
+  </section>;
+}
+
 createRoot(document.getElementById("root")!).render(<App />);
