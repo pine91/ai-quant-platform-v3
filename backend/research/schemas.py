@@ -22,6 +22,12 @@ class Evidence(BaseModel):
     text: str
 
 
+class Source(Evidence):
+    url: str | None = None
+    as_of: str
+    title: str
+
+
 class Claim(BaseModel):
     text: str
     source_ids: list[str]

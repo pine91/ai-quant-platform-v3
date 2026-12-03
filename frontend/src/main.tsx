@@ -56,7 +56,7 @@ function App() {
     </div>
     <p>{symbol} · {market==="us_stock"?"USD":"KRW"} · {timeframe} · {status}</p>
     <div ref={host} style={{height:460,width:"100%"}} />
-    {market === "us_stock" && <CompanyReport key={symbol} symbol={symbol} />}
+    <CompanyReport key={market + ":" + symbol} symbol={symbol} market={market} />
     {session !== "overnight" && <ResearchPanel
       key={[market, symbol, timeframe, session].join(":")}
       selection={{market, symbol, timeframe, session}}
