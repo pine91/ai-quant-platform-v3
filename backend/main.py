@@ -4,9 +4,11 @@ from fastapi import FastAPI
 from pydantic import BaseModel
 
 from .research.service import router as research_router
+from .research.report import router as report_router
 
 app = FastAPI(title="AI Quant Platform V3", version="0.1.0")
 app.include_router(research_router)
+app.include_router(report_router)
 
 class HealthResponse(BaseModel):
     status: str

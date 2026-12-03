@@ -10,9 +10,8 @@ from .schemas import ResearchRequest, ResearchResponse
 router = APIRouter()
 
 
-def settings():
-    from langchain_openai import ChatOpenAI, OpenAIEmbeddings
-    from qdrant_client import AsyncQdrantClient
+def chat_model(token_limit=180):
+    from langchain_openai import ChatOpenAI
 
     model_name = os.environ["RESEARCH_MODEL"]
     model_url = os.environ["RESEARCH_MODEL_URL"]
@@ -24,7 +23,7 @@ def settings():
             model=model_name,
             base_url=model_url.removesuffix("/v1"),
             temperature=0,
-            num_predict=180,
+            num_predict=token_limit,
             client_kwargs={"timeout": 50},
         )
     elif provider == "openai":
@@ -34,11 +33,19 @@ def settings():
             api_key=os.getenv("RESEARCH_MODEL_KEY", "local"),
             temperature=0,
             timeout=50,
-            max_tokens=180,
+            max_tokens=token_limit,
             max_retries=0,
         )
     else:
         raise KeyError("RESEARCH_MODEL_PROVIDER")
+    return model
+
+
+def settings():
+    from langchain_openai import OpenAIEmbeddings
+    from qdrant_client import AsyncQdrantClient
+
+    model = chat_model()
     embeddings = OpenAIEmbeddings(
         model=os.environ["RESEARCH_EMBED_MODEL"],
         base_url=os.environ["RESEARCH_EMBED_URL"],
